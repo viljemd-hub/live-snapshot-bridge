@@ -1,5 +1,13 @@
 # live-snapshot-bridge
 
+> Part of the [CM Ecosystem](https://cmrelay.eu) — open-source channel-manager
+> tools for independent hotels and apartments
+> ([CM Free](https://github.com/viljemd-hub/channel-manager) ·
+> [CM Relay](https://github.com/viljemd-hub/cm-relay-repo)). This particular
+> tool isn't channel-manager specific — it's a small side utility that came
+> out of CM Relay partner onboarding calls — but it's released from the same
+> project.
+
 A tiny PHP app for showing someone "what you're looking at right now" without a
 screen-sharing app, a meeting link, or any browser extension on their side.
 
