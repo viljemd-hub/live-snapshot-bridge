@@ -1,3 +1,4 @@
 store/*.jpg
 store/*.ts
 !store/.gitkeep
+.admin_secret
