@@ -95,6 +95,7 @@ function human_ago(int $ts): string {
   .push-form { display: flex; align-items: center; gap: 6px; }
   .push-form input[type=file] { max-width: 140px; font-size: 12px; }
   .push-status { font-size: 12px; color: #888; }
+  .copy-btn { font-size: 12px; padding: 3px 8px; }
 </style>
 </head>
 <body>
@@ -114,7 +115,9 @@ function human_ago(int $ts): string {
   </form>
 
   <?php if ($newToken): ?>
-    <p>Viewer URL:<br><code><?= htmlspecialchars($base) ?>/index.php?s=<?= $newToken ?></code></p>
+    <p>Viewer URL:<br><code><?= htmlspecialchars($base) ?>/index.php?s=<?= $newToken ?></code>
+      <button type="button" class="copy-btn" data-url="<?= htmlspecialchars($base) ?>/index.php?s=<?= $newToken ?>">Kopiraj povezavo</button>
+    </p>
     <p>Push ukaz:</p>
     <pre>./push.sh /path/to/screenshot.png <?= $newToken ?></pre>
     <p>Ali kar izberi sliko in jo pošlji neposredno:</p>
@@ -137,12 +140,15 @@ function human_ago(int $ts): string {
     <p class="empty">Noben žeton še ni bil uporabljen.</p>
   <?php else: ?>
     <table>
-      <tr><th>Žeton</th><th>Zadnji push</th><th></th><th>Pošlji sliko</th><th>Zajemi v živo</th><th></th></tr>
+      <tr><th>Žeton</th><th>Zadnji push</th><th></th><th></th><th>Pošlji sliko</th><th>Zajemi v živo</th><th></th></tr>
       <?php foreach ($tokens as $t): ?>
         <tr>
           <td><code><?= htmlspecialchars($t['token']) ?></code></td>
           <td class="ts-cell"><?= $t['hasImage'] ? human_ago($t['ts']) : '<span class="empty">brez slike</span>' ?></td>
           <td><a href="index.php?s=<?= urlencode($t['token']) ?>" target="_blank">odpri</a></td>
+          <td>
+            <button type="button" class="copy-btn" data-url="<?= htmlspecialchars($base) ?>/index.php?s=<?= urlencode($t['token']) ?>">Kopiraj povezavo</button>
+          </td>
           <td>
             <form class="push-form" data-token="<?= htmlspecialchars($t['token']) ?>">
               <input type="file" name="image" accept="image/*" required>

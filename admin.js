@@ -1,3 +1,31 @@
+document.querySelectorAll('.copy-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var url = btn.dataset.url;
+    var original = btn.textContent;
+    function done(ok) {
+      btn.textContent = ok ? 'Kopirano ✓' : 'napaka pri kopiranju';
+      setTimeout(function () { btn.textContent = original; }, 1500);
+    }
+    function fallbackCopy() {
+      var tmp = document.createElement('textarea');
+      tmp.value = url;
+      tmp.style.position = 'fixed';
+      tmp.style.opacity = '0';
+      document.body.appendChild(tmp);
+      tmp.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(tmp);
+      done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { done(true); }, fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+});
+
 document.querySelectorAll('.revoke-form').forEach(function (form) {
   form.addEventListener('submit', function (e) {
     if (!confirm('Prekliči ta žeton?')) {
