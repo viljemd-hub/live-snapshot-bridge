@@ -48,26 +48,29 @@ document.querySelectorAll('.capture-widget').forEach(function (widget) {
   var token = widget.dataset.token;
   var btn = widget.querySelector('.capture-btn');
   var status = widget.querySelector('.capture-status');
-  var state = { stream: null, video: null, canvas: null, timer: null };
+  var state = { stream: null, video: null, canvas: null, worker: null, inFlight: false };
 
   function stop(message) {
-    if (state.timer) clearInterval(state.timer);
+    if (state.worker) { state.worker.postMessage({ type: 'stop' }); state.worker.terminate(); }
     if (state.stream) state.stream.getTracks().forEach(function (t) { t.stop(); });
     state.stream = null;
-    state.timer = null;
+    state.worker = null;
     btn.textContent = 'Zajemi okno v živo';
     status.textContent = message || '';
   }
 
   function captureFrame() {
+    if (state.inFlight || !state.video) return;
+    state.inFlight = true;
     var video = state.video;
     var canvas = state.canvas || (state.canvas = document.createElement('canvas'));
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     canvas.getContext('2d').drawImage(video, 0, 0);
     canvas.toBlob(function (blob) {
-      if (!blob) return;
+      if (!blob) { state.inFlight = false; return; }
       pushBlob(token, blob).then(function (result) {
+        state.inFlight = false;
         if (result.ok && result.text.trim() === 'ok') {
           status.textContent = 'deli v živo — zadnji zajem pravkar';
           var tsCell = widget.closest('tr') ? widget.closest('tr').querySelector('.ts-cell') : null;
@@ -76,6 +79,7 @@ document.querySelectorAll('.capture-widget').forEach(function (widget) {
           status.textContent = 'napaka pri pošiljanju: ' + result.text;
         }
       }).catch(function (err) {
+        state.inFlight = false;
         status.textContent = 'napaka pri pošiljanju: ' + err;
       });
     }, 'image/jpeg', 0.85);
@@ -99,7 +103,11 @@ document.querySelectorAll('.capture-widget').forEach(function (widget) {
         status.textContent = 'deli v živo…';
         video.addEventListener('loadedmetadata', function () {
           captureFrame();
-          state.timer = setInterval(captureFrame, CAPTURE_INTERVAL_MS);
+          state.worker = new Worker('admin-worker.js');
+          state.worker.onmessage = function (e) {
+            if (e.data === 'tick') captureFrame();
+          };
+          state.worker.postMessage({ type: 'start', ms: CAPTURE_INTERVAL_MS });
         });
       })
       .catch(function (err) {

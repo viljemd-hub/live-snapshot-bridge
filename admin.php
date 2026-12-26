@@ -36,21 +36,33 @@ if (!is_dir($dir)) {
     mkdir($dir, 0770, true);
 }
 
+// POST only ever performs an action, then redirects to a plain GET URL
+// (the post/redirect/get pattern) — otherwise reloading the page (or the
+// browser's own "resend form?" prompt) would repeat the action, which is
+// how refreshing after "Generiraj nov žeton" used to mint duplicate tokens.
 $action = $_POST['action'] ?? '';
-$msg = '';
 
 if ($action === 'revoke') {
     $token = $_POST['token'] ?? '';
     if (preg_match('/^[A-Za-z0-9_-]{16,64}$/', $token)) {
         @unlink($dir . '/' . $token . '.jpg');
         @unlink($dir . '/' . $token . '.ts');
-        $msg = "Žeton preklican.";
     }
+    header('Location: admin.php?key=' . urlencode($key) . '&msg=revoked');
+    exit;
 }
 
-$newToken = '';
 if ($action === 'generate') {
     $newToken = bin2hex(random_bytes(16));
+    header('Location: admin.php?key=' . urlencode($key) . '&new=' . $newToken);
+    exit;
+}
+
+$msg = ($_GET['msg'] ?? '') === 'revoked' ? 'Žeton preklican.' : '';
+
+$newToken = $_GET['new'] ?? '';
+if (!preg_match('/^[A-Za-z0-9_-]{16,64}$/', $newToken)) {
+    $newToken = '';
 }
 
 $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';

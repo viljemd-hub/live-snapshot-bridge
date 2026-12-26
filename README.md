@@ -31,14 +31,17 @@ pairing over chat with periodic visual checkpoints instead of a video call.
   timestamp changes, it swaps the `<img>` source (cache-busted) to the new
   frame. Dark background, centered frame, small "updated Ns ago" indicator.
 - `push.sh` — a one-line helper: `./push.sh <image_path> <token>`.
-- `admin.php` (+ `admin.js`) — a small UI to generate tokens, see which ones
-  are active (last push time), push a single frame from a file picker, share
-  a window/tab/screen live (browser's own picker via `getDisplayMedia`,
-  auto-pushing a frame every ~2s until stopped), and revoke tokens.
-  Protected by its own bearer token, auto-generated on first visit into a
-  gitignored `.admin_secret` file next to the script; open `admin.php` once
-  and it prompts for that key (also readable server-side via
-  `cat .admin_secret`).
+- `admin.php` (+ `admin.js`, `admin-worker.js`) — a small UI to generate
+  tokens, see which ones are active (last push time), push a single frame
+  from a file picker, share a window/tab/screen live (browser's own picker
+  via `getDisplayMedia`, auto-pushing a frame every ~2s until stopped), copy
+  a token's viewer URL, and revoke tokens. The auto-push tick runs in a Web
+  Worker (`admin-worker.js`) rather than a plain `setInterval`, since
+  browsers throttle timers in a backgrounded tab — which the admin tab
+  becomes as soon as you switch to the window you're sharing. Protected by
+  its own bearer token, auto-generated on first visit into a gitignored
+  `.admin_secret` file next to the script; open `admin.php` once and it
+  prompts for that key (also readable server-side via `cat .admin_secret`).
 
 A "token" is just a random string (16–64 chars, `[A-Za-z0-9_-]`) you pick
 yourself — generate one with e.g. `openssl rand -hex 16`. It acts as a
