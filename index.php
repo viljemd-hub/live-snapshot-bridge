@@ -22,8 +22,9 @@ if (!preg_match('/^[A-Za-z0-9_-]{16,64}$/', $token)) {
     font-family: -apple-system, Segoe UI, Roboto, sans-serif;
   }
   #frame {
-    max-width: 96vw;
-    max-height: 90vh;
+    width: 96vw;
+    height: 90vh;
+    object-fit: contain;
     border-radius: 6px;
     box-shadow: 0 0 40px rgba(0, 0, 0, .6);
     display: none;
