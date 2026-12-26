@@ -141,6 +141,7 @@ function human_ago(int $ts): string {
     <p>Ali pa zajemaj izbrano okno v živo:</p>
     <div class="capture-widget" data-token="<?= $newToken ?>">
       <button type="button" class="capture-btn">Zajemi okno v živo</button>
+      <button type="button" class="switch-btn" style="display:none">Zamenjaj okno</button>
       <span class="capture-status"></span>
     </div>
   <?php endif; ?>
@@ -171,6 +172,7 @@ function human_ago(int $ts): string {
           <td>
             <div class="capture-widget" data-token="<?= htmlspecialchars($t['token']) ?>">
               <button type="button" class="capture-btn">Zajemi okno</button>
+              <button type="button" class="switch-btn" style="display:none">Zamenjaj</button>
               <span class="capture-status"></span>
             </div>
           </td>

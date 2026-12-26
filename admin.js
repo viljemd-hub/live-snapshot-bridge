@@ -47,6 +47,7 @@ function pushBlob(token, blob) {
 document.querySelectorAll('.capture-widget').forEach(function (widget) {
   var token = widget.dataset.token;
   var btn = widget.querySelector('.capture-btn');
+  var switchBtn = widget.querySelector('.switch-btn');
   var status = widget.querySelector('.capture-status');
   var state = { stream: null, video: null, canvas: null, worker: null, inFlight: false };
 
@@ -56,6 +57,7 @@ document.querySelectorAll('.capture-widget').forEach(function (widget) {
     state.stream = null;
     state.worker = null;
     btn.textContent = 'Zajemi okno v živo';
+    switchBtn.style.display = 'none';
     status.textContent = message || '';
   }
 
@@ -85,10 +87,13 @@ document.querySelectorAll('.capture-widget').forEach(function (widget) {
     }, 'image/jpeg', 0.85);
   }
 
-  btn.addEventListener('click', function () {
+  function start() {
+    // Stop whatever's currently streaming first (getDisplayMedia can't
+    // switch its source — each pick is a new stream), then open the
+    // browser's picker for the new window/tab/screen.
     if (state.stream) {
-      stop('ustavljeno');
-      return;
+      state.stream.getTracks().forEach(function (t) { t.stop(); });
+      if (state.worker) { state.worker.postMessage({ type: 'stop' }); state.worker.terminate(); }
     }
     navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'window' }, audio: false })
       .then(function (stream) {
@@ -98,8 +103,11 @@ document.querySelectorAll('.capture-widget').forEach(function (widget) {
         video.muted = true;
         video.play();
         state.video = video;
-        stream.getVideoTracks()[0].addEventListener('ended', function () { stop('deljenje ustavljeno'); });
+        stream.getVideoTracks()[0].addEventListener('ended', function () {
+          if (state.stream === stream) stop('deljenje ustavljeno');
+        });
         btn.textContent = 'Ustavi deljenje';
+        switchBtn.style.display = '';
         status.textContent = 'deli v živo…';
         video.addEventListener('loadedmetadata', function () {
           captureFrame();
@@ -113,7 +121,17 @@ document.querySelectorAll('.capture-widget').forEach(function (widget) {
       .catch(function (err) {
         status.textContent = 'ni dovoljenja ali preklicano';
       });
+  }
+
+  btn.addEventListener('click', function () {
+    if (state.stream) {
+      stop('ustavljeno');
+      return;
+    }
+    start();
   });
+
+  switchBtn.addEventListener('click', start);
 });
 
 document.querySelectorAll('.push-form').forEach(function (form) {
