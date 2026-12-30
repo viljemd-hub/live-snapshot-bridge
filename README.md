@@ -1,5 +1,7 @@
 # live-snapshot-bridge
 
+![Live Snapshot Bridge demo](docs/live-snapshot-bridge.gif)
+
 > [See it in action / project page →](https://apartmamatevz.si/live-snapshot-bridge/)
 
 > Part of the [CM Ecosystem](https://cmrelay.eu) — open-source channel-manager
