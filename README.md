@@ -1,5 +1,7 @@
 # live-snapshot-bridge
 
+> [See it in action / project page →](https://apartmamatevz.si/live-snapshot-bridge/)
+
 > Part of the [CM Ecosystem](https://cmrelay.eu) — open-source channel-manager
 > tools for independent hotels and apartments
 > ([CM Free](https://github.com/viljemd-hub/channel-manager) ·
